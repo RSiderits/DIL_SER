@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DIL_OPT</title>
+  <style>
+    :root {
+      --bg: #d9f3d2;
+      --panel: #ecf9e8;
+      --panel-2: #f6fdf4;
+      --accent: #57a95a;
+      --accent-dark: #2f6f32;
+      --text: #16321a;
+      --border: #9fd19f;
+      --chart-bar: #6fbf73;
+      --chart-axis: #4f7d52;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(180deg, #bfeab6, #a9dfa0);
+      color: #143116;
+      padding: 16px 20px 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.4px;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .container {
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: var(--accent-dark);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--accent);
+      border-radius: 12px;
+      background: var(--panel-2);
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      cursor: pointer;
+      transition: 0.15s ease;
+      font-weight: bold;
+    }
+
+    .dropzone.dragover {
+      background: #e5f7de;
+      border-color: var(--accent-dark);
+      transform: scale(1.01);
+    }
+
+    .file-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    button, .button-label {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    button:hover, .button-label:hover { filter: brightness(1.05); }
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] { display: none; }
+
+    .path {
+      width: 100%;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13px;
+      min-height: 38px;
+      word-break: break-all;
+    }
+
+    .preview {
+      margin-top: 10px;
+      width: 100%;
+      height: 260px;
+      background: white;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .preview img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: none;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .control-note {
+      color: var(--accent-dark);
+      font-size: 13px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: 500px 1fr;
+      gap: 14px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 620px;
+      resize: vertical;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: #173219;
+    }
+
+    .right-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .chart-wrap {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .chart-wrap canvas {
+      width: 100%;
+      height: 320px;
+      display: block;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .qc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .qc-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+    }
+
+    .qc-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--accent-dark);
+    }
+
+    .qc-stage {
+      width: 100%;
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qc-card canvas {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      display: block;
+      background: white;
+    }
+
+    .status {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #eef9ea;
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: #2d5b2e;
+      line-height: 1.35;
+    }
+
+    @media (max-width: 1250px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 1100px) {
+      .top-grid, .qc-grid {
+        grid-template-columns: 1fr;
+      }
+      textarea { min-height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>DIL_OPT</h1>
+    <p>Dilution Comparator for relative comparison of average DAB staining across four brightfield H-DAB images. Uses the same browser-based tissue masking and H-DAB extraction logic as the 2-image version, extended for dilution-series style comparison and relative bar-chart display.</p>
+  </header>
+
+  <div class="container">
+    <div class="status" id="status">Load four images by drag-and-drop or Browse. Then click Compare Images.</div>
+
+    <div class="top-grid">
+      <section class="panel">
+        <h2>Image 1</h2>
+        <div id="drop1" class="dropzone">Drag and drop image 1 here<br>or click to browse</div>
+        <div class="file-row">
+          <label class="button-label" for="file1">Browse</label>
+          <button id="clear1" type="button">Clear</button>
+          <input id="file1" type="file" accept="image/*,.tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp" />
+        </div>
+        <div class="path" id="path1">No image loaded</div>
+        <div class="preview"><img id="preview1" alt="Image 1 preview"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Image 2</h2>
+        <div id="drop2" class="dropzone">Drag and drop image 2 here<br>or click to browse</div>
+        <div class="file-row">
+          <label class="button-label" for="file2">Browse</label>
+          <button id="clear2" type="button">Clear</button>
+          <input id="file2" type="file" accept="image/*,.tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp" />
+        </div>
+        <div class="path" id="path2">No image loaded</div>
+        <div class="preview"><img id="preview2" alt="Image 2 preview"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Image 3</h2>
+        <div id="drop3" class="dropzone">Drag and drop image 3 here<br>or click to browse</div>
+        <div class="file-row">
+          <label class="button-label" for="file3">Browse</label>
+          <button id="clear3" type="button">Clear</button>
+          <input id="file3" type="file" accept="image/*,.tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp" />
+        </div>
+        <div class="path" id="path3">No image loaded</div>
+        <div class="preview"><img id="preview3" alt="Image 3 preview"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Image 4</h2>
+        <div id="drop4" class="dropzone">Drag and drop image 4 here<br>or click to browse</div>
+        <div class="file-row">
+          <label class="button-label" for="file4">Browse</label>
+          <button id="clear4" type="button">Clear</button>
+          <input id="file4" type="file" accept="image/*,.tif,.tiff,.png,.jpg,.jpeg,.bmp,.webp" />
+        </div>
+        <div class="path" id="path4">No image loaded</div>
+        <div class="preview"><img id="preview4" alt="Image 4 preview"></div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="controls">
+        <button id="compareBtn" type="button">Compare Images</button>
+        <button id="exportBtn" type="button">Export Report</button>
+        <button id="copyBtn" type="button">Copy Report</button>
+        <button id="clearAllBtn" type="button">Clear All</button>
+        <span class="control-note">Runs fully in the browser. No server required. Drag-and-drop and Browse are supported for all four images.</span>
+      </div>
+    </section>
+
+    <div class="results-grid">
+      <section class="panel">
+        <h2>Results</h2>
+        <textarea id="report" spellcheck="false" readonly></textarea>
+      </section>
+
+      <section class="right-stack">
+        <section class="panel">
+          <h2>Relative Average DAB Bar Chart</h2>
+          <div class="chart-wrap">
+            <canvas id="barChart"></canvas>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>QC Preview</h2>
+          <div class="qc-grid">
+            <div class="qc-card">
+              <h3>Image 1 Tissue Mask</h3>
+              <div class="qc-stage"><canvas id="qc1t"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 1 DAB Overlay</h3>
+              <div class="qc-stage"><canvas id="qc1p"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 2 Tissue Mask</h3>
+              <div class="qc-stage"><canvas id="qc2t"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 2 DAB Overlay</h3>
+              <div class="qc-stage"><canvas id="qc2p"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 3 Tissue Mask</h3>
+              <div class="qc-stage"><canvas id="qc3t"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 3 DAB Overlay</h3>
+              <div class="qc-stage"><canvas id="qc3p"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 4 Tissue Mask</h3>
+              <div class="qc-stage"><canvas id="qc4t"></canvas></div>
+            </div>
+            <div class="qc-card">
+              <h3>Image 4 DAB Overlay</h3>
+              <div class="qc-stage"><canvas id="qc4p"></canvas></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <section class="panel footer-note">
+      <strong>Method note:</strong> DIL_OPT uses the same core browser logic as the protected 2-image version: tissue masking from brightness and saturation, H-DAB color deconvolution, bounded percent-difference calculations, QC overlays, report copy/export, and drag-and-drop loading. The added bar chart normalizes the absolute mean DAB signal across the four images to the strongest image = 100%.
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      imgs: [null, null, null, null],
+      fileNames: [null, null, null, null],
+      previewUrls: [null, null, null, null],
+      analyses: [null, null, null, null],
+      report: ''
+    };
+
+    const statusEl = document.getElementById('status');
+    const reportEl = document.getElementById('report');
+
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function clamp(v, lo, hi) {
+      return Math.max(lo, Math.min(hi, v));
+    }
+
+    function mean(arr) {
+      if (!arr.length) return 0;
+      let s = 0;
+      for (let i = 0; i < arr.length; i++) s += arr[i];
+      return s / arr.length;
+    }
+
+    function median(arr) {
+      if (!arr.length) return 0;
+      const copy = Array.from(arr).sort((a, b) => a - b);
+      const m = Math.floor(copy.length / 2);
+      return copy.length % 2 ? copy[m] : (copy[m - 1] + copy[m]) / 2;
+    }
+
+    function std(arr, mu = null) {
+      if (!arr.length) return 0;
+      const m = mu === null ? mean(arr) : mu;
+      let s = 0;
+      for (let i = 0; i < arr.length; i++) {
+        const d = arr[i] - m;
+        s += d * d;
+      }
+      return Math.sqrt(s / arr.length);
+    }
+
+    function mappedDabDifference(ref, cmp) {
+      if (ref === null || cmp === null) return null;
+      const refMag = Math.abs(ref);
+      const cmpMag = Math.abs(cmp);
+      const denom = Math.max(refMag, cmpMag, 1e-12);
+      return Math.abs(cmpMag - refMag) / denom;
+    }
+
+    function compareDirection(ref, cmp, refLabel = 'Image 1', cmpLabel = 'Comparison') {
+      if (ref === null || cmp === null) return null;
+      const refMag = Math.abs(ref);
+      const cmpMag = Math.abs(cmp);
+      if (Math.abs(cmpMag - refMag) < 1e-12) return 'No difference';
+      return cmpMag > refMag
+        ? `${cmpLabel} lighter / weaker than ${refLabel}`
+        : `${cmpLabel} darker / stronger than ${refLabel}`;
+    }
+
+    function formatPct(x) {
+      return `${(x * 100).toFixed(2)}%`;
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+
+      if (d !== 0) {
+        switch (max) {
+          case r: h = ((g - b) / d + (g < b ? 6 : 0)); break;
+          case g: h = ((b - r) / d + 2); break;
+          case b: h = ((r - g) / d + 4); break;
+        }
+        h /= 6;
+      }
+      return [h * 360, s, v];
+    }
+
+    function invert3x3(m) {
+      const [a,b,c,d,e,f,g,h,i] = m;
+      const A = e*i - f*h;
+      const B = -(d*i - f*g);
+      const C = d*h - e*g;
+      const D = -(b*i - c*h);
+      const E = a*i - c*g;
+      const F = -(a*h - b*g);
+      const G = b*f - c*e;
+      const H = -(a*f - c*d);
+      const I = a*e - b*d;
+      const det = a*A + b*B + c*C;
+      if (Math.abs(det) < 1e-12) throw new Error('Could not invert stain matrix.');
+      return [A/det, D/det, G/det, B/det, E/det, H/det, C/det, F/det, I/det];
+    }
+
+    const RGB_FROM_HED = [
+      0.65, 0.70, 0.29,
+      0.07, 0.99, 0.11,
+      0.27, 0.57, 0.78
+    ];
+    const HED_FROM_RGB = invert3x3(RGB_FROM_HED);
+
+    function getDabChannel(r, g, b) {
+      const rf = Math.max(r / 255, 1e-6);
+      const gf = Math.max(g / 255, 1e-6);
+      const bf = Math.max(b / 255, 1e-6);
+      const odR = -Math.log(rf);
+      const odG = -Math.log(gf);
+      const odB = -Math.log(bf);
+
+      return (
+        HED_FROM_RGB[6] * odR +
+        HED_FROM_RGB[7] * odG +
+        HED_FROM_RGB[8] * odB
+      );
+    }
+
+    function otsuThreshold(values, bins = 256) {
+      if (!values.length) return 0;
+      let min = Infinity;
+      let max = -Infinity;
+      for (let i = 0; i < values.length; i++) {
+        const v = values[i];
+        if (v < min) min = v;
+        if (v > max) max = v;
+      }
+      if (max <= min) return min;
+
+      const hist = new Array(bins).fill(0);
+      const scale = (bins - 1) / (max - min);
+      for (let i = 0; i < values.length; i++) {
+        const idx = clamp(Math.floor((values[i] - min) * scale), 0, bins - 1);
+        hist[idx]++;
+      }
+
+      let total = values.length;
+      let sum = 0;
+      for (let i = 0; i < bins; i++) sum += i * hist[i];
+
+      let sumB = 0;
+      let wB = 0;
+      let maxVar = -1;
+      let threshold = 0;
+
+      for (let i = 0; i < bins; i++) {
+        wB += hist[i];
+        if (wB === 0) continue;
+        const wF = total - wB;
+        if (wF === 0) break;
+        sumB += i * hist[i];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+        const between = wB * wF * (mB - mF) * (mB - mF);
+        if (between > maxVar) {
+          maxVar = between;
+          threshold = i;
+        }
+      }
+
+      return min + (threshold / (bins - 1)) * (max - min);
+    }
+
+    function createImageFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Could not load image preview.'));
+        img.src = url;
+      });
+    }
+
+    async function assignFile(which, file) {
+      try {
+        const idx = which - 1;
+        const url = URL.createObjectURL(file);
+        const img = await createImageFromUrl(url);
+
+        if (state.previewUrls[idx]) URL.revokeObjectURL(state.previewUrls[idx]);
+        state.imgs[idx] = img;
+        state.fileNames[idx] = file.name;
+        state.previewUrls[idx] = url;
+        state.analyses[idx] = null;
+
+        document.getElementById(`path${which}`).textContent = file.name;
+        const preview = document.getElementById(`preview${which}`);
+        preview.src = url;
+        preview.style.display = 'block';
+        setStatus(`Image ${which} loaded.`);
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Could not load image.');
+        setStatus('Image load failed.');
+      }
+    }
+
+    function clearImage(which) {
+      const idx = which - 1;
+      state.imgs[idx] = null;
+      state.fileNames[idx] = null;
+      state.analyses[idx] = null;
+
+      if (state.previewUrls[idx]) URL.revokeObjectURL(state.previewUrls[idx]);
+      state.previewUrls[idx] = null;
+
+      document.getElementById(`path${which}`).textContent = 'No image loaded';
+      const preview = document.getElementById(`preview${which}`);
+      preview.removeAttribute('src');
+      preview.style.display = 'none';
+      document.getElementById(`file${which}`).value = '';
+
+      clearCanvas(`qc${which}t`);
+      clearCanvas(`qc${which}p`);
+      drawBarChart([]);
+      reportEl.value = '';
+      state.report = '';
+      setStatus(`Image ${which} cleared.`);
+    }
+
+    function clearCanvas(id) {
+      const canvas = document.getElementById(id);
+      const ctx = canvas.getContext('2d');
+      canvas.width = 1;
+      canvas.height = 1;
+      ctx.clearRect(0, 0, 1, 1);
+    }
+
+    function clearAll() {
+      [1, 2, 3, 4].forEach(which => {
+        const idx = which - 1;
+        state.imgs[idx] = null;
+        state.fileNames[idx] = null;
+        state.analyses[idx] = null;
+        if (state.previewUrls[idx]) URL.revokeObjectURL(state.previewUrls[idx]);
+        state.previewUrls[idx] = null;
+        document.getElementById(`path${which}`).textContent = 'No image loaded';
+        const preview = document.getElementById(`preview${which}`);
+        preview.removeAttribute('src');
+        preview.style.display = 'none';
+        document.getElementById(`file${which}`).value = '';
+      });
+
+      reportEl.value = '';
+      state.report = '';
+      ['qc1t','qc1p','qc2t','qc2p','qc3t','qc3p','qc4t','qc4p','barChart'].forEach(clearCanvas);
+      setStatus('Cleared.');
+    }
+
+    function downsampleImage(img, maxDim = 1200) {
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * scale));
+      const h = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      return { canvas, ctx, width: w, height: h, imageData: ctx.getImageData(0, 0, w, h) };
+    }
+
+    function analyzeImage(img) {
+      const ds = downsampleImage(img, 1200);
+      const { width, height } = ds;
+      const src = ds.imageData.data;
+      const n = width * height;
+
+      const grayValues = new Float32Array(n);
+      const satValues = new Float32Array(n);
+      const tissueMask = new Uint8Array(n);
+      const dabValues = new Float32Array(n);
+      const dabTissue = [];
+
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const r = src[p];
+        const g = src[p + 1];
+        const b = src[p + 2];
+        const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+        const hsv = rgbToHsv(r, g, b);
+        grayValues[i] = gray;
+        satValues[i] = hsv[1] * 255;
+      }
+
+      const grayThresh = otsuThreshold(grayValues);
+      let satThresh;
+      try {
+        satThresh = otsuThreshold(satValues);
+      } catch {
+        satThresh = 10;
+      }
+      const satCutoff = Math.max(10, satThresh * 0.5);
+
+      for (let i = 0, p = 0; i < n; i++, p += 4) {
+        const isTissue = (grayValues[i] < grayThresh) || (satValues[i] > satCutoff);
+        if (isTissue) {
+          tissueMask[i] = 1;
+          const dab = getDabChannel(src[p], src[p + 1], src[p + 2]);
+          dabValues[i] = dab;
+          dabTissue.push(dab);
+        }
+      }
+
+      if (!dabTissue.length) {
+        throw new Error('No tissue pixels detected. Check the image.');
+      }
+
+      return {
+        width,
+        height,
+        src,
+        tissueMask,
+        dabValues,
+        meanDabTissue: mean(dabTissue),
+        meanDabMagnitude: Math.abs(mean(dabTissue)),
+        medianDabTissue: median(dabTissue),
+        stdDabTissue: std(dabTissue),
+        tissuePixels: dabTissue.length,
+        tissueFraction: dabTissue.length / n
+      };
+    }
+
+    function drawOverlay(canvasId, analysis, mode) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      canvas.width = analysis.width;
+      canvas.height = analysis.height;
+
+      const imageData = new ImageData(new Uint8ClampedArray(analysis.src), analysis.width, analysis.height);
+      const data = imageData.data;
+
+      if (mode === 'green') {
+        for (let i = 0, p = 0; i < analysis.tissueMask.length; i++, p += 4) {
+          if (analysis.tissueMask[i]) {
+            data[p] = clamp(data[p] * 0.65, 0, 255);
+            data[p + 1] = clamp(data[p + 1] * 0.65 + 90, 0, 255);
+            data[p + 2] = clamp(data[p + 2] * 0.65, 0, 255);
+          }
+        }
+      } else {
+        let dabMin = Infinity;
+        let dabMax = -Infinity;
+        for (let i = 0; i < analysis.tissueMask.length; i++) {
+          if (!analysis.tissueMask[i]) continue;
+          const v = analysis.dabValues[i];
+          if (v < dabMin) dabMin = v;
+          if (v > dabMax) dabMax = v;
+        }
+        const range = Math.max(dabMax - dabMin, 1e-6);
+        for (let i = 0, p = 0; i < analysis.tissueMask.length; i++, p += 4) {
+          if (!analysis.tissueMask[i]) continue;
+          const norm = clamp((analysis.dabValues[i] - dabMin) / range, 0, 1);
+          data[p] = clamp(data[p] * (1 - 0.45 * norm) + 140 * norm, 0, 255);
+          data[p + 1] = clamp(data[p + 1] * (1 - 0.65 * norm), 0, 255);
+          data[p + 2] = clamp(data[p + 2] * (1 - 0.75 * norm), 0, 255);
+        }
+      }
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    function drawBarChart(analyses) {
+      const canvas = document.getElementById('barChart');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.clientWidth || 720;
+      const height = 320;
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, width, height);
+
+      if (!analyses || !analyses.length) return;
+
+      const mags = analyses.map(a => Math.abs(a.meanDabTissue));
+      const maxMag = Math.max(...mags, 1e-12);
+
+      const margin = { top: 24, right: 20, bottom: 60, left: 56 };
+      const plotW = width - margin.left - margin.right;
+      const plotH = height - margin.top - margin.bottom;
+      const baseY = margin.top + plotH;
+
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--chart-axis').trim() || '#4f7d52';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(margin.left, margin.top);
+      ctx.lineTo(margin.left, baseY);
+      ctx.lineTo(width - margin.right, baseY);
+      ctx.stroke();
+
+      ctx.font = '12px Arial';
+      ctx.fillStyle = '#244427';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      [0, 25, 50, 75, 100].forEach(tick => {
+        const y = baseY - (tick / 100) * plotH;
+        ctx.strokeStyle = '#d8ecd3';
+        ctx.beginPath();
+        ctx.moveTo(margin.left, y);
+        ctx.lineTo(width - margin.right, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#244427';
+        ctx.fillText(`${tick}%`, margin.left - 8, y);
+      });
+
+      const slotW = plotW / analyses.length;
+      const barW = Math.min(70, slotW * 0.55);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      analyses.forEach((a, i) => {
+        const rel = (Math.abs(a.meanDabTissue) / maxMag) * 100;
+        const barH = (rel / 100) * plotH;
+        const x = margin.left + slotW * i + (slotW - barW) / 2;
+        const y = baseY - barH;
+
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--chart-bar').trim() || '#6fbf73';
+        ctx.fillRect(x, y, barW, barH);
+
+        ctx.fillStyle = '#244427';
+        ctx.font = 'bold 12px Arial';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(`${rel.toFixed(1)}%`, x + barW / 2, y - 4);
+
+        ctx.font = '12px Arial';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`Image ${i + 1}`, x + barW / 2, baseY + 8);
+      });
+
+      ctx.save();
+      ctx.translate(16, margin.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.font = '12px Arial';
+      ctx.fillStyle = '#244427';
+      ctx.fillText('Relative mean DAB magnitude', 0, 0);
+      ctx.restore();
+    }
+
+    function buildInterpretation(analyses) {
+      if (!analyses || analyses.length !== 4) {
+        return 'Average DAB staining could not be calculated for all four images.';
+      }
+
+      const mags = analyses.map((a, i) => ({ image: i + 1, value: Math.abs(a.meanDabTissue) }));
+      const sorted = [...mags].sort((a, b) => b.value - a.value);
+      const highest = sorted[0];
+      const lowest = sorted[sorted.length - 1];
+      const spread = mappedDabDifference(highest.value, lowest.value);
+
+      return [
+        `Image ${highest.image} shows the highest average DAB magnitude in tissue.`,
+        `Image ${lowest.image} shows the lowest average DAB magnitude in tissue.`,
+        spread === null
+          ? 'Overall spread across the four images could not be calculated.'
+          : `The bounded spread between the strongest and weakest average DAB magnitudes is ${(spread * 100).toFixed(2)}%.`,
+        '',
+        'Important note:',
+        'The bar chart is normalized so the strongest average DAB magnitude among the four images is shown as 100%. Review the QC overlays before trusting the numbers.'
+      ].join('\n');
+    }
+
+    function buildPairwiseLines(analyses) {
+      const lines = [];
+      const ref = analyses[0];
+      for (let i = 1; i < analyses.length; i++) {
+        const diff = mappedDabDifference(ref.meanDabTissue, analyses[i].meanDabTissue);
+        const direction = compareDirection(ref.meanDabTissue, analyses[i].meanDabTissue, 'Image 1', `Image ${i + 1}`);
+        lines.push(`Image 1 vs Image ${i + 1}:`);
+        lines.push(diff === null
+          ? '  Percent difference in average DAB staining (0% to 100%): not available'
+          : `  Percent difference in average DAB staining (0% to 100%): ${(diff * 100).toFixed(2)}%`);
+        lines.push(`  Direction relative to Image 1: ${direction || 'not available'}`);
+        lines.push('');
+      }
+      return lines;
+    }
+
+    function buildReport(analyses) {
+      const mags = analyses.map(a => Math.abs(a.meanDabTissue));
+      const maxMag = Math.max(...mags, 1e-12);
+      const ranked = analyses.map((a, i) => ({
+        image: i + 1,
+        fileName: state.fileNames[i] || `Image ${i + 1}`,
+        mean: a.meanDabTissue,
+        mag: Math.abs(a.meanDabTissue)
+      })).sort((a, b) => b.mag - a.mag);
+
+      const chartLines = analyses.map((a, i) => {
+        const rel = (Math.abs(a.meanDabTissue) / maxMag) * 100;
+        return `Image ${i + 1} relative mean DAB magnitude: ${rel.toFixed(2)}%`;
+      });
+
+      return [
+        'DIL_OPT REPORT',
+        '='.repeat(60),
+        '',
+        'DIL_OPT = Dilution Comparator',
+        '',
+        `Image 1: ${state.fileNames[0] || 'N/A'}`,
+        `Image 2: ${state.fileNames[1] || 'N/A'}`,
+        `Image 3: ${state.fileNames[2] || 'N/A'}`,
+        `Image 4: ${state.fileNames[3] || 'N/A'}`,
+        '',
+        'METHOD SUMMARY',
+        '-'.repeat(40),
+        '1. Background glass is excluded using a tissue mask from grayscale and saturation.',
+        '2. DAB signal is measured using H-DAB color deconvolution.',
+        '3. Relative bar-chart values are normalized so the strongest mean DAB magnitude among the four images equals 100%.',
+        '4. Pairwise Image 1 comparisons use the same bounded 0% to 100% difference logic as the protected 2-image version.',
+        '',
+        'PER-IMAGE RESULTS',
+        '-'.repeat(40),
+        ...analyses.flatMap((a, i) => [
+          `IMAGE ${i + 1}`,
+          `Mean DAB OD in tissue:          ${a.meanDabTissue.toFixed(6)}`,
+          `Mean DAB magnitude:             ${Math.abs(a.meanDabTissue).toFixed(6)}`,
+          `Median DAB OD in tissue:        ${a.medianDabTissue.toFixed(6)}`,
+          `SD DAB OD in tissue:            ${a.stdDabTissue.toFixed(6)}`,
+          `Tissue pixels:                  ${a.tissuePixels}`,
+          `Tissue fraction of image:       ${formatPct(a.tissueFraction)}`,
+          ''
+        ]),
+        'RELATIVE AVERAGE DAB BAR CHART VALUES',
+        '-'.repeat(40),
+        ...chartLines,
+        '',
+        'PAIRWISE COMPARISON TO IMAGE 1',
+        '-'.repeat(40),
+        ...buildPairwiseLines(analyses),
+        'RANK ORDER BY MEAN DAB MAGNITUDE',
+        '-'.repeat(40),
+        ...ranked.map((r, idx) => `${idx + 1}. Image ${r.image} (${r.fileName})  Mean DAB magnitude: ${r.mag.toFixed(6)}`),
+        '',
+        'INTERPRETATION',
+        '-'.repeat(40),
+        buildInterpretation(analyses),
+        '',
+        'FORMULA',
+        '-'.repeat(40),
+        'Pairwise percent difference (0% to 100%) = (| |Comparison| - |Reference| | / max(|Reference|, |Comparison|)) x 100',
+        'Relative bar chart value = (|Image mean DAB| / strongest |Image mean DAB| among the four images) x 100',
+        '',
+        'CAUTION',
+        '-'.repeat(40),
+        'This is a practical browser implementation of the same comparison logic used in the protected 2-image tool, extended to four images for dilution-series style optimization. It is not a validated clinical pathology platform.'
+      ].join('\n');
+    }
+
+    function compareImages() {
+      if (state.imgs.some(img => !img)) {
+        alert('Please load all four images first.');
+        return;
+      }
+
+      try {
+        setStatus('Analyzing images...');
+        const analyses = state.imgs.map(analyzeImage);
+        state.analyses = analyses;
+
+        analyses.forEach((a, i) => {
+          const which = i + 1;
+          drawOverlay(`qc${which}t`, a, 'green');
+          drawOverlay(`qc${which}p`, a, 'red');
+        });
+
+        drawBarChart(analyses);
+        state.report = buildReport(analyses);
+        reportEl.value = state.report;
+        setStatus('Analysis complete. Review the QC overlays and relative bar chart.');
+      } catch (err) {
+        console.error(err);
+        alert(err.message || 'Analysis failed.');
+        setStatus('Analysis failed.');
+      }
+    }
+
+    function wrapText(text, maxLen = 70) {
+      return text.split('\n').map(line => {
+        if (line.length <= maxLen) return line;
+
+        let wrapped = '';
+        let remaining = line;
+
+        while (remaining.length > maxLen) {
+          let slice = remaining.slice(0, maxLen);
+          let breakPoint = slice.lastIndexOf(' ');
+          if (breakPoint <= 0) breakPoint = maxLen;
+
+          wrapped += remaining.slice(0, breakPoint).trimEnd() + '\n';
+          remaining = remaining.slice(breakPoint).trimStart();
+        }
+
+        return wrapped + remaining;
+      }).join('\n');
+    }
+
+    function exportReport() {
+      const text = wrapText(reportEl.value.trim(), 70);
+      if (!text) {
+        alert('There is no report to export.');
+        return;
+      }
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'DIL_OPT_report.txt';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    async function copyReport() {
+      const text = reportEl.value.trim();
+      if (!text) {
+        alert('There is no report to copy.');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus('Report copied to clipboard.');
+      } catch {
+        alert('Clipboard copy failed in this browser.');
+      }
+    }
+
+    function wireDropzone(dropId, fileInputId, which) {
+      const drop = document.getElementById(dropId);
+      const fileInput = document.getElementById(fileInputId);
+
+      drop.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) assignFile(which, file);
+      });
+
+      ['dragenter', 'dragover'].forEach(evt => {
+        drop.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          drop.classList.add('dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(evt => {
+        drop.addEventListener(evt, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          drop.classList.remove('dragover');
+        });
+      });
+
+      drop.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file && file.type.startsWith('image/')) {
+          assignFile(which, file);
+        } else {
+          alert('Please drop an image file.');
+        }
+      });
+    }
+
+    [1, 2, 3, 4].forEach(which => {
+      wireDropzone(`drop${which}`, `file${which}`, which);
+      document.getElementById(`clear${which}`).addEventListener('click', () => clearImage(which));
+    });
+
+    document.getElementById('compareBtn').addEventListener('click', compareImages);
+    document.getElementById('exportBtn').addEventListener('click', exportReport);
+    document.getElementById('copyBtn').addEventListener('click', copyReport);
+    document.getElementById('clearAllBtn').addEventListener('click', clearAll);
+
+    ['qc1t','qc1p','qc2t','qc2p','qc3t','qc3p','qc4t','qc4p','barChart'].forEach(clearCanvas);
+  </script>
+</body>
+</html>
